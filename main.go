@@ -2,10 +2,8 @@ package main
 
 import (
 	"be-restapi-booking-event-app/config"
-	"be-restapi-booking-event-app/models"
+	"be-restapi-booking-event-app/controllers"
 	"log"
-	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -22,44 +20,12 @@ func main() {
 	// Route
 	api := server.Group("/api")
 	{
-		api.GET("/events", getEvents)
-		api.POST("/events", createEvent)
-
+		api.GET("/events", controllers.GetEvents)
+		api.POST("/events", controllers.CreateEvent)
+		api.GET("/events/:id", controllers.GetEventById)
+		api.PUT("/events/:id", controllers.UpdateEvent)
+		api.DELETE("/events/:id", controllers.DeleteEvent)
 	}
 
 	server.Run(":8080")
-}
-
-func getEvents(ctx *gin.Context) {
-	events := models.GetAllEvents()
-
-	ctx.JSON(http.StatusOK, gin.H{
-		"message": "Success get events",
-		"events":  events,
-	})
-}
-
-func createEvent(ctx *gin.Context) {
-	var event models.Event
-	err := ctx.ShouldBindJSON(&event)
-
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": "Could not parse request data",
-			"error":   err.Error(),
-		})
-		return
-	}
-
-	// Dummy
-	tm := time.Now()
-	event.DateTime = tm
-
-	// save inputan
-	event.Save()
-
-	ctx.JSON(http.StatusCreated, gin.H{
-		"message": "Create event",
-		"event":   event,
-	})
 }
